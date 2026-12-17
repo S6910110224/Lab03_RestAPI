@@ -70,13 +70,5 @@ export class ProductsService {
             );
         return this.findOne(id);
         }
-
-        this.findAll(categoryId?: number) {
-            return this.repo.find({
-                where: categoryId ? { category: { id : categoryId }} : {},
-                retlations: {category:true},
-                order: {id: 'ASC'}
-            })
-        }
     }
 }
