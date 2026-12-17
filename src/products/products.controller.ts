@@ -43,9 +43,4 @@ export class ProductsController {
     remove(@Param('id',ParseIntPipe) id: number) {
         return this.service.remove(id);
     }
-
-    @Get()
-    findAll(@Query('category', new  ParseIntPipe({ optional :true})) categoryId?: number) {
-        return this.service.findAll(categoryId)
-    }
 }
