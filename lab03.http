@@ -1,0 +1,84 @@
+@baseUrl = http://127.0.0.1:3000
+## ---------- 4.1 Happy Path (กดตามลำดับ) ----------
+
+### 1. สร้างหมวด -> 201
+# @name category
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{"name": "Electronics-{{$timestamp}}"}
+
+### 2. สร้างสินค้า -> 201
+# @name product
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{"name": "Mouse", "price": 250, "stock": 10, "categoryId": {{category.response.body.$.id}}}
+
+### 3. ดูสินค้าทั้งหมด -> 200
+GET {{baseUrl}}/products
+
+### 4. แก้ราคา -> 200
+PATCH {{baseUrl}}/products/{{product.response.body.$.id}}
+Content-Type: application/json
+
+{"name":"keyboard","price": 300,"stock":1}
+
+### 5.1 เพิ่มสต็อก -> 200
+PATCH {{baseUrl}}/products/{{product.response.body.$.id}}/stock
+Content-Type: application/json
+
+{"quantity": 5}
+
+### 5.2 ลดสต็อก -> 200
+PATCH {{baseUrl}}/products/{{product.response.body.$.id}}/stock
+Content-Type: application/json
+
+{"quantity": -3}
+
+### 6. สรุปตามหมวด -> 200
+GET {{baseUrl}}/categories/summary
+
+### ---------- 4.2 Negative (ทำก่อนลบสินค้า) ----------
+
+### ราคาติดลบ -> 400
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{"name": "X", "price": -5, "stock": 1}
+
+### ชื่อว่าง -> 400
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{"name": "", "price": 5, "stock": 1}
+
+### GET id ไม่มี -> 404
+GET {{baseUrl}}/products/999
+
+### PATCH id ไม่มี -> 404
+PATCH {{baseUrl}}/products/999
+Content-Type: application/json
+
+{"price": 1}
+
+### DELETE id ไม่มี -> 404
+DELETE {{baseUrl}}/products/999
+
+### สต็อกติดลบ -> 400
+PATCH {{baseUrl}}/products/{{product.response.body.$.id}}/stock
+Content-Type: application/json
+
+{"quantity": -9999}
+
+### ยืนยันว่าสต็อกไม่เปลี่ยน 
+GET {{baseUrl}}/products/{{product.response.body.$.id}}
+
+### ---------- 4.3 Field แปลกปลอม -> 400 ----------
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{"name": "Hack", "price": 10, "stock": 1, "isAdmin": true}
+
+### ---------- 7. ลบสินค้า (ทำท้ายสุด) -> 204 ----------
+DELETE {{baseUrl}}/products/{{product.response.body.$.id}}
